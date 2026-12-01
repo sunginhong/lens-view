@@ -85,6 +85,15 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
 .card .pair{display:flex;flex-direction:column;padding:4px 0;border-top:1px solid rgba(234,243,255,.08)}
 .card .pair:first-of-type{border-top:0}
 .card .pair .src{font-size:.78em;color:var(--hud-dim)}
+/* translation subtitle: Korean only, roomy, original on tap */
+.card.sub{font-size:16px;line-height:1.62;padding:11px 13px;letter-spacing:-.005em}
+.hud.big .card.sub{font-size:19px}
+.card.sub .body{white-space:normal;word-break:keep-all;overflow-wrap:break-word}
+.card.sub .ko p{margin:0}
+.card.sub .ko p + p{margin-top:.45em}
+.card.sub .orig{display:none;margin-top:8px;padding-top:7px;border-top:1px solid rgba(234,243,255,.1);font-size:12.5px;line-height:1.5;color:var(--hud-dim)}
+.card.sub.show-src .orig{display:block}
+.card.sub .hint{font-family:var(--f-mono);font-size:9.5px;color:var(--hud-dim);letter-spacing:.04em;text-transform:none}
 .dbg{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(234,243,255,.2);font-family:var(--f-mono);font-size:10.5px;color:var(--hud-dim);white-space:pre-wrap;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:6px}
 .dbg img{width:100%;border-radius:4px;display:block}
 .card.nav{display:flex;align-items:center;gap:10px}
@@ -163,7 +172,7 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
         <button class="chip" id="tRead" aria-pressed="false">읽어주기</button>
         <button class="chip" id="tDbg" aria-pressed="false">진단</button>
       </div>
-      <div class="note" id="note"><span style="opacity:.5">v4 · </span>네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
+      <div class="note" id="note"><span style="opacity:.5">v5 · </span>네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
     </div>
   </section>
 
@@ -390,11 +399,9 @@ async function translate(auto=false){
     say('읽는 중');
     const { data } = await w.recognize(crop);
     raw = (data.text || '').trim();
-    const keep = t => t.replace(/[^\p{L}\p{N}]/gu,'').length >= 2;
-    let lines = (data.lines || []).filter(l => l.confidence > (auto ? 35 : 25)).map(l => l.text.trim()).filter(keep);
-    if(!lines.length && !auto) lines = raw.split('\n').map(t => t.trim()).filter(keep);
-    if(LANGS[lang].cjk) lines = lines.map(t => t.replace(/\s+/g,''));
-    lines = lines.slice(0, 8);
+    let lines = (data.lines || []).filter(l => l.confidence > (auto ? 35 : 25)).map(l => l.text);
+    if(!lines.length && !auto) lines = raw.split('\n');
+    lines = toSentences(lines, LANGS[lang].cjk).slice(0, 5);
     if(!lines.length){
       if(auto){ if(debugOn){ el = card('tr','번역 · ' + LANGS[lang].tag, ''); status(el, '글자를 못 찾았어요', false); debug(el, crop, raw, null); } return; }
       say('글자를 못 찾았어요. 더 가까이, 칸 안에 맞춰 주세요.', false); debug(el, crop, raw, null); return;
@@ -413,13 +420,15 @@ async function translate(auto=false){
     lastKey = key;
     if(!el) el = card('tr','번역 · ' + LANGS[lang].tag, '');
     const body = el.querySelector('.body'); body.textContent = ''; body.classList.remove('thinking');
-    lines.forEach((src, i) => {
-      const p = document.createElement('div'); p.className = 'pair';
-      const a = document.createElement('span'); a.textContent = outs[i] || '(번역 실패)';
-      const s = document.createElement('span'); s.className = 'src'; s.textContent = src;
-      p.append(a, s); body.appendChild(p);
-    });
-    if(readOn) speak(outs.filter(Boolean).join('. '));
+    el.classList.add('sub');
+    el.querySelector('.k .t').textContent = '눌러서 원문';
+    el.querySelector('.k .t').className = 't hint';
+    const ko = document.createElement('div'); ko.className = 'ko';
+    outs.forEach(o => { if(!o) return; const p = document.createElement('p'); p.textContent = o; ko.appendChild(p); });
+    const orig = document.createElement('div'); orig.className = 'orig'; orig.textContent = lines.join(LANGS[lang].cjk ? '' : ' ');
+    body.append(ko, orig);
+    el.onclick = () => el.classList.toggle('show-src');
+    if(readOn) speak(outs.filter(Boolean).join(' '));
     if(debugOn) debug(el, crop, raw, null);
   }catch(e){
     if(!el) el = card('tr','번역 · ' + LANGS[lang].tag, '');
@@ -429,6 +438,26 @@ async function translate(auto=false){
     busy = false; $('#reticle').classList.remove('scan', 'reading');
     if(!still.hidden) setTimeout(() => { still.hidden = true; }, 4000);
   }
+}
+/* OCR gives broken lines; glue them back into sentences and drop scanner junk */
+function toSentences(lines, cjk){
+  const clean = lines.map(t => (t || '').trim()
+      .replace(/^[^\p{L}\p{N}"'“‘(¿¡]+/u, '')            // leading junk like "> = | ~"
+      .replace(/[^\p{L}\p{N}.!?。！？"'”’)%]+$/u, '')     // trailing junk
+      .replace(/\s+/g, ' '))
+    .filter(t => { const letters = t.replace(/[^\p{L}]/gu, '').length; return letters >= 2 && letters / t.length > 0.5; });
+  if(!clean.length) return [];
+  let text;
+  if(cjk) text = clean.map(t => t.replace(/\s+/g, '')).join('');
+  else text = clean.reduce((acc, t) => acc.endsWith('-') ? acc.slice(0, -1) + t : (acc ? acc + ' ' + t : t), '');
+  const parts = cjk ? text.split(/(?<=[。！？!?])/) : text.split(/(?<=[.!?;])\s+(?=[\p{Lu}"'“‘(\d])/u);
+  // merge tiny pieces into their neighbour so each request has some context
+  const out = [];
+  for(const p of parts.map(t => t.trim()).filter(Boolean)){
+    if(out.length && (out[out.length-1].length < 25 || p.length < 12) && (out[out.length-1] + ' ' + p).length < 400) out[out.length-1] += (cjk ? '' : ' ') + p;
+    else out.push(p);
+  }
+  return out.map(t => t.length > 450 ? t.slice(0, 450) : t);
 }
 /* rough match so OCR jitter on the same page doesn't count as new text */
 function similar(a, b){
