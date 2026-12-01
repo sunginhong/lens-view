@@ -60,6 +60,9 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
 .ttop .eyebrow{color:rgba(255,255,255,.75)}
 .tstatus{font-size:13px;color:#fff;background:rgba(10,16,24,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-radius:999px;padding:6px 12px;transition:opacity .3s}
 .tstatus.ok{opacity:0}
+.tbar{width:140px;height:3px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden;transition:opacity .3s}
+.tbar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .25s ease}
+.tbar.ok{opacity:0}
 .tpanel{position:absolute;left:0;right:0;bottom:0;padding:22px max(18px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(18px,env(safe-area-inset-left,0px));
   display:flex;flex-direction:column;gap:14px;background:linear-gradient(transparent,rgba(0,0,0,.72) 28%)}
 .topts{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -199,7 +202,7 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
         <button class="chip" id="tRead" aria-pressed="false">읽어주기</button>
         <button class="chip" id="tDbg" aria-pressed="false">진단</button>
       </div>
-      <div class="note" id="note"><span style="opacity:.5">v10 · </span>네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
+      <div class="note" id="note"><span style="opacity:.5">v11 · </span>네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
     </div>
   </section>
 
@@ -233,6 +236,7 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
     <div class="ttop">
       <div class="eyebrow">Try on</div>
       <div class="tstatus" id="tstatus">안경을 준비하는 중</div>
+      <div class="tbar" id="tbar"><i id="tbarFill"></i></div>
     </div>
     <div class="tpanel">
       <div class="topts">
@@ -626,23 +630,55 @@ const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task';
 const video = $('#selfie'), canvas = $('#gl'), stage = $('#tstage'), statusEl = $('#tstatus');
 
-let selfie = null, landmarker = null, running = false, renderer = null, scene, camera, rig, frameMats, lensMat;
+let selfie = null, landmarker = null, running = false, renderer = null, scene, camera, rig, frameMats, lensMat, headOcc;
 let SW = 0, SH = 0;
 
 function setStatus(text){ statusEl.textContent = text || ''; statusEl.classList.toggle('ok', !text); }
 
-/* ---- tracker (downloaded on first use: ~0.1MB js + 9MB wasm + 3.7MB model) ---- */
+/* ---- tracker: ~0.1MB js + 9.4MB wasm + 3.8MB model.
+   We fetch the two big files ourselves so we can show real progress, and start doing it while the
+   intro is still on screen, so the try-on usually opens with tracking already warm. ---- */
+const WASM_BIN = `${MP}/wasm/vision_wasm_internal.wasm`;
+const SIZES = { wasm: 9423986, model: 3758596 };
+const got = { wasm: 0, model: 0 };
+let trackerPhase = 'download';           // download → init → ready
+const progress = () => Math.min(1, (Math.min(got.wasm, SIZES.wasm) + Math.min(got.model, SIZES.model)) / (SIZES.wasm + SIZES.model));
+async function fetchBytes(url, key){
+  const res = await fetch(url); if(!res.ok) throw new Error('HTTP ' + res.status);
+  if(!res.body){ const b = new Uint8Array(await res.arrayBuffer()); got[key] = b.length; return b; }
+  const reader = res.body.getReader(), parts = []; let n = 0;
+  for(;;){ const { done, value } = await reader.read(); if(done) break; parts.push(value); n += value.length; got[key] = n; }
+  const out = new Uint8Array(n); let o = 0; for(const p of parts){ out.set(p, o); o += p.length; }
+  return out;
+}
 let mpPromise = null;
 function loadTracker(){
   if(!mpPromise) mpPromise = (async () => {
-    const { FaceLandmarker, FilesetResolver } = await import(`${MP}/vision_bundle.mjs`);
+    const [{ FaceLandmarker, FilesetResolver }, wasm, model] = await Promise.all([
+      import(`${MP}/vision_bundle.mjs`), fetchBytes(WASM_BIN, 'wasm'), fetchBytes(MODEL, 'model')
+    ]);
+    trackerPhase = 'init';
     const files = await FilesetResolver.forVisionTasks(`${MP}/wasm`);
-    const opts = delegate => ({ baseOptions: { modelAssetPath: MODEL, delegate }, runningMode: 'VIDEO', numFaces: 1 });
-    try{ return await FaceLandmarker.createFromOptions(files, opts('GPU')); }
-    catch(e){ return await FaceLandmarker.createFromOptions(files, opts('CPU')); }
+    files.wasmBinaryPath = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' }));
+    const opts = delegate => ({ baseOptions: { modelAssetBuffer: model, delegate }, runningMode: 'VIDEO', numFaces: 1 });
+    let lm;
+    try{ lm = await FaceLandmarker.createFromOptions(files, opts('GPU')); }
+    catch(e){ lm = await FaceLandmarker.createFromOptions(files, opts('CPU')); }
+    trackerPhase = 'ready';
+    return lm;
   })();
-  mpPromise.catch(() => { mpPromise = null; });
+  mpPromise.catch(() => { mpPromise = null; trackerPhase = 'download'; got.wasm = got.model = 0; });
   return mpPromise;
+}
+// warm up on phones while the intro is showing (the PC gate never needs it)
+if(matchMedia('(pointer:coarse)').matches) setTimeout(() => loadTracker().catch(() => {}), 400);
+
+function showLoading(){
+  const bar = $('#tbar'), fill = $('#tbarFill');
+  if(trackerPhase === 'ready' || trackerPhase === 'failed'){ bar.classList.add('ok'); return; }
+  bar.classList.remove('ok');
+  if(trackerPhase === 'download'){ const p = Math.round(progress() * 100); fill.style.width = p + '%'; setStatus(`안경 준비 중 ${p}%`); }
+  else { fill.style.width = '100%'; setStatus('얼굴 인식 켜는 중'); }
 }
 
 /* ---- stage: cover the screen while keeping the video's aspect ---- */
@@ -758,8 +794,8 @@ function initThree(){
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(0.2, 1, 1.4); scene.add(key);
   rig = new THREE.Group(); rig.visible = false; scene.add(rig);
   // invisible head: hides the arm that goes behind the head when you turn
-  const head = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshBasicMaterial({ colorWrite: false }));
-  head.scale.set(0.74, 1.05, 1.0); head.position.set(0, -0.2, -0.98); head.renderOrder = -1; rig.add(head);
+  headOcc = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshBasicMaterial({ colorWrite: false }));
+  headOcc.scale.set(0.74, 1.05, 1.0); headOcc.position.set(0, -0.2, -0.98); headOcc.renderOrder = -1; rig.add(headOcc);
   const glasses = buildGlasses(); glasses.scale.setScalar(1.0); rig.add(glasses);
 }
 
@@ -793,7 +829,19 @@ let lastT = -1, lostAt = 0;
 function loop(){
   if(!running) return;
   requestAnimationFrame(loop);
-  if(landmarker && video.readyState >= 2 && video.currentTime !== lastT){
+  if(!landmarker){
+    // tracker still loading: keep the screen alive with the glasses turning slowly in the middle
+    showLoading();
+    if(rig){
+      const t = performance.now() / 1000;
+      rig.visible = true; headOcc.visible = false; fresh = true;
+      rig.position.set(0, SH * 0.06, 0); rig.scale.setScalar(SW * 0.42);
+      rig.quaternion.setFromEuler(new THREE.Euler(0.14, Math.sin(t * 1.1) * 0.6, 0));
+    }
+  }
+  else if(video.readyState >= 2 && video.currentTime !== lastT){
+    headOcc.visible = true;
+    $('#tbar').classList.add('ok');
     lastT = video.currentTime;
     let res = null; try{ res = landmarker.detectForVideo(video, performance.now()); }catch(e){}
     const lm = res?.faceLandmarks?.[0];
@@ -828,9 +876,9 @@ $('#btnTry').onclick = async () => {
   if(!renderer){ try{ initThree(); }catch(e){ renderer = null; } }
   layout(); running = true; loop();
   if(!renderer){ setStatus('이 기기에서는 3D 안경을 그릴 수 없어요. 체험하기로 넘어가세요'); return; }
-  setStatus('안경을 준비하는 중');
-  try{ landmarker = await loadTracker(); if(!rig.visible) setStatus('얼굴을 화면 가운데에 맞춰 주세요'); }
-  catch(e){ setStatus('얼굴 추적을 불러오지 못했어요. 체험하기로 넘어가세요'); }
+  showLoading();
+  try{ landmarker = await loadTracker(); rig.visible = false; setStatus('얼굴을 화면 가운데에 맞춰 주세요'); }
+  catch(e){ trackerPhase = 'failed'; $('#tbar').classList.add('ok'); setStatus('얼굴 추적을 불러오지 못했어요. 체험하기로 넘어가세요'); }
 };
 
 $('#btnExperience').onclick = () => {
