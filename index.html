@@ -172,7 +172,7 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
         <button class="chip" id="tRead" aria-pressed="false">읽어주기</button>
         <button class="chip" id="tDbg" aria-pressed="false">진단</button>
       </div>
-      <div class="note" id="note"><span style="opacity:.5">v5 · </span>네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
+      <div class="note" id="note"><span style="opacity:.5">v6 · </span>네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
     </div>
   </section>
 
@@ -412,7 +412,7 @@ async function translate(auto=false){
     stage = '번역';
     say('번역 중');
     lastTrErr = null;
-    const outs = await Promise.all(lines.map(t => translateText(t).catch(e => { lastTrErr = e; return null; })));
+    const outs = (await Promise.all(lines.map(t => translateText(t).catch(e => { lastTrErr = e; return null; })))).map(polishKo);
     if(outs.every(o => !o)){
       if(!el) el = card('tr','번역 · ' + LANGS[lang].tag, '');
       status(el, '번역 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해요.', false); debug(el, crop, raw, lastTrErr); return;
@@ -438,6 +438,30 @@ async function translate(auto=false){
     busy = false; $('#reticle').classList.remove('scan', 'reading');
     if(!still.hidden) setTimeout(() => { still.hidden = true; }, 4000);
   }
+}
+/* Korean MT clean-up: only context-free fixes, picked from im-not-ai's quick rules (MIT) */
+function polishKo(s){
+  if(!s) return s;
+  let t = s.trim();
+  // A-8 double passive: 되어지다 → 되다
+  t = t.replace(/되어졌/g, '됐').replace(/되어진다/g, '된다').replace(/되어지는/g, '되는').replace(/되어진/g, '된').replace(/되어지/g, '되');
+  // A-3 "~에 있어(서)" → "~에서"
+  t = t.replace(/에\s?있어서?(?=[\s,])/g, '에서');
+  // A-7 "X을/를 가지고 있다" → "X이/가 있다"
+  t = t.replace(/([가-힣])을 가지고 있/g, '$1이 있').replace(/([가-힣])를 가지고 있/g, '$1가 있');
+  // "~에 위치해 있다/위치하고 있다/위치한" → "~에 있다/있는" (signs, maps)
+  t = t.replace(/에 위치(?:해|하고) 있/g, '에 있').replace(/에 위치한/g, '에 있는');
+  // "~하는 것이 가능하다" → "~할 수 있다"
+  t = t.replace(/([가-힣]+)하는 것이 가능합니다/g, '$1할 수 있습니다').replace(/([가-힣]+)하는 것이 가능하다/g, '$1할 수 있다');
+  // "많은 수의 X" → "많은 X"
+  t = t.replace(/많은 수의 /g, '많은 ');
+  // generic "you": 당신은/당신이 at sentence start, 당신의 before a noun → drop
+  t = t.replace(/(^|[.!?]\s+)당신(?:은|이|께서는?)\s+/g, '$1').replace(/당신의\s+/g, '');
+  // C-11 comma right after a connective ending
+  t = t.replace(/(지만|면서|아서|어서|해서|으며|하며),\s/g, '$1 ');
+  // tidy machine output: spaces before punctuation, doubled punctuation, runs of spaces
+  t = t.replace(/\s+([,.!?])/g, '$1').replace(/([.!?])\1+/g, '$1').replace(/\s{2,}/g, ' ');
+  return t;
 }
 /* OCR gives broken lines; glue them back into sentences and drop scanner junk */
 function toSentences(lines, cjk){
