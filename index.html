@@ -48,7 +48,6 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
 .err{color:var(--warm);font-size:13px;text-align:center;max-width:30ch;line-height:1.5}
 
 /* ---------- Try-on (front camera, 3D glasses on the face) ---------- */
-.ghost{border:0;background:transparent;color:var(--muted);font-size:14px;padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .tryon{position:absolute;inset:0;z-index:6;background:#000;overflow:hidden}
 .tstage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scaleX(-1);transform-origin:50% 50%}
 .tstage video,.tstage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -68,7 +67,7 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
 .sw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.22);padding:0;cursor:pointer;background:var(--c);background-size:cover}
 .sw[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(143,208,255,.45)}
 .sw.tort{background:radial-gradient(circle at 30% 35%,#c98a3c 0 18%,transparent 19%),radial-gradient(circle at 68% 60%,#a5652a 0 22%,transparent 23%),#3b2414}
-.sw.clear{background:linear-gradient(135deg,rgba(220,228,236,.75),rgba(150,160,172,.45))}
+.sw.clear{background:linear-gradient(135deg,rgba(150,162,176,.9),rgba(80,90,102,.7))}
 .lensseg{display:flex;background:rgba(255,255,255,.1);border-radius:999px;padding:3px}
 .lensseg button{border:0;background:transparent;border-radius:999px;padding:8px 13px;min-height:36px;font-size:13px;color:rgba(255,255,255,.75);cursor:pointer}
 .lensseg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:600}
@@ -200,26 +199,29 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
         <button class="chip" id="tRead" aria-pressed="false">읽어주기</button>
         <button class="chip" id="tDbg" aria-pressed="false">진단</button>
       </div>
-      <div class="note" id="note"><span style="opacity:.5">v7 · </span>네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
+      <div class="note" id="note"><span style="opacity:.5">v8 · </span>네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
     </div>
   </section>
 
   <section class="intro" id="intro">
     <svg class="glasses" viewBox="0 0 360 140" aria-hidden="true">
-      <defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4654" stop-opacity=".85"/><stop offset="1" stop-color="#0e1318" stop-opacity=".95"/></linearGradient></defs>
-      <path d="M8 44 Q4 30 20 26 L150 26 Q168 26 172 40 Q180 34 188 40 Q192 26 210 26 L340 26 Q356 30 352 44 L346 50 Q344 104 300 112 L236 112 Q196 110 190 66 Q180 58 170 66 Q164 110 124 112 L60 112 Q16 104 14 50 Z" fill="#14181d"/>
-      <path d="M26 42 L148 42 Q162 44 162 60 Q160 100 122 100 L62 100 Q28 98 26 58 Z" fill="url(#lg)"/>
-      <path d="M212 42 L334 42 Q334 58 334 58 Q332 98 298 100 L238 100 Q200 100 198 60 Q198 44 212 42 Z" fill="url(#lg)"/>
-      <rect x="250" y="56" width="52" height="22" rx="3" fill="#8fd0ff" opacity=".35"/>
-      <path d="M40 50 Q60 46 84 50" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M224 50 Q244 46 268 50" stroke="#fff" stroke-opacity=".18" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <defs>
+        <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4654" stop-opacity=".75"/><stop offset="1" stop-color="#0e1318" stop-opacity=".95"/></linearGradient>
+        <linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2e33"/><stop offset=".18" stop-color="#121417"/><stop offset="1" stop-color="#08090a"/></linearGradient>
+      </defs>
+      <path d="M180 21.0 C190.0 21.0 196.0 12.0 212.0 12.0 L316.0 9.0 C332.0 8.0 343.0 10.0 344.0 20.0 C346.0 46.0 340.0 80.0 332.0 98.0 C320.0 124.0 296.0 128.0 268.0 128.0 C240.0 128.0 220.0 120.0 212.0 98.0 C206.0 80.0 200.0 62.0 180 60.0 C160.0 62.0 154.0 80.0 148.0 98.0 C140.0 120.0 120.0 128.0 92.0 128.0 C64.0 128.0 40.0 124.0 28.0 98.0 C20.0 80.0 14.0 46.0 16.0 20.0 C17.0 10.0 28.0 8.0 44.0 9.0 L148.0 12.0 C164.0 12.0 170.0 21.0 180 21.0 Z M232.0 30.0 L320.0 28.0 C329.0 28.0 333.0 32.0 332.0 42.0 C331.0 66.0 328.0 86.0 322.0 100.0 C312.0 116.0 294.0 117.0 272.0 117.0 C248.0 117.0 231.0 112.0 226.0 94.0 C222.0 78.0 221.0 50.0 223.0 38.0 C224.0 31.0 227.0 30.0 232.0 30.0 Z M128.0 30.0 L40.0 28.0 C31.0 28.0 27.0 32.0 28.0 42.0 C29.0 66.0 32.0 86.0 38.0 100.0 C48.0 116.0 66.0 117.0 88.0 117.0 C112.0 117.0 129.0 112.0 134.0 94.0 C138.0 78.0 139.0 50.0 137.0 38.0 C136.0 31.0 133.0 30.0 128.0 30.0 Z" fill="url(#fg)" fill-rule="evenodd"/>
+      <path d="M232.0 30.0 L320.0 28.0 C329.0 28.0 333.0 32.0 332.0 42.0 C331.0 66.0 328.0 86.0 322.0 100.0 C312.0 116.0 294.0 117.0 272.0 117.0 C248.0 117.0 231.0 112.0 226.0 94.0 C222.0 78.0 221.0 50.0 223.0 38.0 C224.0 31.0 227.0 30.0 232.0 30.0 Z" fill="url(#lg)"/><path d="M128.0 30.0 L40.0 28.0 C31.0 28.0 27.0 32.0 28.0 42.0 C29.0 66.0 32.0 86.0 38.0 100.0 C48.0 116.0 66.0 117.0 88.0 117.0 C112.0 117.0 129.0 112.0 134.0 94.0 C138.0 78.0 139.0 50.0 137.0 38.0 C136.0 31.0 133.0 30.0 128.0 30.0 Z" fill="url(#lg)"/>
+      <rect x="70.0" y="53.0" width="44" height="22" rx="4" fill="#8fd0ff" opacity=".35"/>
+      <path d="M48.0 40.0 Q80.0 36.0 112.0 40.0" stroke="#fff" stroke-opacity=".16" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M248.0 40.0 Q280.0 36.0 312.0 40.0" stroke="#fff" stroke-opacity=".16" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="327.0" cy="19.0" r="7" fill="#b9c2cc"/><circle cx="327.0" cy="19.0" r="4.8" fill="#020305"/>
+      <circle cx="33.0" cy="19.0" r="2.2" fill="#fff" opacity=".85"/>
     </svg>
     <div class="copy">
       <div class="eyebrow">AI Glasses · Lens View</div>
       <h1>쓰면 뭐가 보일까</h1>
       <p>먼저 얼굴에 써 보고, 안경을 쓴 시점으로 눈앞의 글자를 번역해 보세요.</p>
       <button class="cta" id="btnTry">얼굴에 써 보기</button>
-      <button class="ghost" id="btnWear">바로 체험하기</button>
       <div class="err" id="camErr" hidden></div>
     </div>
   </section>
@@ -237,7 +239,7 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
         <div class="swatches" role="group" aria-label="테 색상">
           <button class="sw" style="--c:#16181b" data-frame="black" aria-pressed="true" aria-label="블랙"></button>
           <button class="sw tort" data-frame="tort" aria-pressed="false" aria-label="하바나"></button>
-          <button class="sw clear" data-frame="clear" aria-pressed="false" aria-label="투명"></button>
+          <button class="sw clear" data-frame="clear" aria-pressed="false" aria-label="크리스탈 그레이"></button>
         </div>
         <div class="lensseg" role="group" aria-label="렌즈">
           <button data-lens="clear" aria-pressed="true">투명 렌즈</button>
@@ -345,7 +347,6 @@ async function goLens(){
     }
   }
 }
-$('#btnWear').onclick = goLens;
 window.lensApp = { goLens, camErr: msg => { $('#camErr').hidden = false; $('#camErr').textContent = msg; } };
 
 /* photo fallback / freeze a sharper shot */
@@ -657,69 +658,126 @@ function layout(){
 video.addEventListener('loadedmetadata', layout);
 addEventListener('resize', layout);
 
-/* ---- glasses model ---- */
-function lensShape(cx, w, h, r){
-  // wayfarer-ish: straight wide top, sides tapering into a rounded bottom
-  const s = new THREE.Shape(), top = h/2, bot = -h/2, lt = cx - w/2, rt = cx + w/2, lb = cx - w*0.3, rb = cx + w*0.3;
-  s.moveTo(lt + r, top);
-  s.lineTo(rt - r, top);
-  s.quadraticCurveTo(rt, top, rt, top - r);
-  s.bezierCurveTo(rt - w*0.01, bot + h*0.25, rb + w*0.16, bot, rb, bot);
-  s.lineTo(lb, bot);
-  s.bezierCurveTo(lb - w*0.16, bot, lt + w*0.01, bot + h*0.25, lt, top - r);
-  s.quadraticCurveTo(lt, top, lt + r, top);
+/* ---- glasses model ----
+   One-piece acetate front (both rims + bridge in a single outline), soft rounded edges,
+   a slight wrap so it follows the face, tapered arms. Coordinates: 1 = outer eye-corner distance. */
+const WRAP = 0.12, D = 0.05, BEV = 0.02;               // face-wrap strength, front thickness, edge rounding
+const wrapZ = x => -WRAP * x * x;
+function bend(geo){ const p = geo.attributes.position; for(let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + wrapZ(p.getX(i))); p.needsUpdate = true; return geo; }
+// path helper: right half is written once, the left half is its mirror (reversed)
+function frontOutline(){
+  const R = [ // [c1x,c1y,c2x,c2y,x,y] beziers from the bridge-top centre, clockwise around the right half
+    [0.05,0.245, 0.08,0.29, 0.16,0.29], ['L',0.68,0.305], [0.76,0.31, 0.815,0.30, 0.82,0.25],
+    [0.83,0.12, 0.80,-0.05, 0.76,-0.14], [0.70,-0.27, 0.58,-0.29, 0.44,-0.29],
+    [0.30,-0.29, 0.20,-0.25, 0.16,-0.14], [0.13,-0.05, 0.10,0.04, 0,0.05]
+  ];
+  const s = new THREE.Shape(); s.moveTo(0, 0.245);
+  const pts = [[0,0.245]];
+  for(const c of R){ if(c[0] === 'L'){ s.lineTo(c[1], c[2]); pts.push([c[1], c[2]]); } else { s.bezierCurveTo(...c); pts.push([c[4], c[5]]); } }
+  // mirror back: walk the right-half segments in reverse with x negated
+  for(let i = R.length - 1; i >= 0; i--){
+    const c = R[i], start = pts[i];
+    if(c[0] === 'L') s.lineTo(-start[0], start[1]);
+    else s.bezierCurveTo(-c[2], c[3], -c[0], c[1], -start[0], start[1]);
+  }
   return s;
 }
-function tortoiseTexture(){
+function lensPath(sx, P = new THREE.Path()){
+  // sx = +1 right lens (wearer's left), -1 left lens; drawn so the winding is consistent per side
+  const m = (x, y) => [sx * x, y];
+  P.moveTo(...m(0.26,0.20));
+  P.lineTo(...m(0.70,0.21));
+  P.bezierCurveTo(...m(0.745,0.21), ...m(0.765,0.19), ...m(0.76,0.14));
+  P.bezierCurveTo(...m(0.755,0.02), ...m(0.74,-0.08), ...m(0.71,-0.15));
+  P.bezierCurveTo(...m(0.66,-0.23), ...m(0.57,-0.235), ...m(0.46,-0.235));
+  P.bezierCurveTo(...m(0.34,-0.235), ...m(0.255,-0.21), ...m(0.23,-0.12));
+  P.bezierCurveTo(...m(0.21,-0.04), ...m(0.205,0.10), ...m(0.215,0.16));
+  P.bezierCurveTo(...m(0.22,0.195), ...m(0.235,0.20), ...m(0.26,0.20));
+  return P;
+}
+function fitUV(geo){ // 0..1 UVs over the lens's own bounds (for the reflection streak)
+  geo.computeBoundingBox(); const b = geo.boundingBox, p = geo.attributes.position, uv = geo.attributes.uv;
+  for(let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - b.min.x) / (b.max.x - b.min.x), (p.getY(i) - b.min.y) / (b.max.y - b.min.y));
+  uv.needsUpdate = true; return geo;
+}
+function streakTexture(){
   const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  g.fillStyle = '#2a170c'; g.fillRect(0, 0, 256, 256);
-  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const cols = ['107,58,23', '138,79,31', '178,112,46', '74,38,16', '197,138,62'];
-  for(let i = 0; i < 90; i++){
-    const x = rnd()*256, y = rnd()*256, r = 8 + rnd()*30, col = cols[i % cols.length];
+  const band = (x0, w, a) => { const gr = g.createLinearGradient(x0, 0, x0 + w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x0, -60, w, 400); };
+  g.translate(128, 128); g.rotate(-0.6); g.translate(-128, -128);
+  band(40, 70, 0.55); band(122, 22, 0.35);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function tortoiseTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d');
+  g.fillStyle = '#160a04'; g.fillRect(0, 0, 512, 512);
+  let seed = 23; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const cols = ['70,34,12', '104,54,20', '138,78,30', '168,104,44', '48,22,8'];
+  for(let i = 0; i < 160; i++){
+    const x = rnd()*512, y = rnd()*512, r = 22 + rnd()*60, col = cols[(rnd()*cols.length)|0];
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, `rgba(${col},.85)`); gr.addColorStop(1, `rgba(${col},0)`);
-    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
+    gr.addColorStop(0, `rgba(${col},${0.35 + rnd()*0.35})`); gr.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, r, r * (0.5 + rnd()*0.6), rnd()*3, 0, Math.PI*2); g.fill();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1.4, 1.4);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.9, 0.9);
   return t;
 }
 const FRAMES = {
-  black: () => new THREE.MeshPhysicalMaterial({ color: 0x08090a, roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.25, envMapIntensity: 0.55 }),
-  tort:  () => new THREE.MeshPhysicalMaterial({ map: tortoiseTexture(), roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.12 }),
-  clear: () => new THREE.MeshPhysicalMaterial({ color: 0xc8d1da, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.5 })
+  black: () => new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.1 }),
+  tort:  () => new THREE.MeshPhysicalMaterial({ map: tortoiseTexture(), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1 }),
+  clear: () => new THREE.MeshPhysicalMaterial({ color: 0x2c333b, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.72, envMapIntensity: 0.9 })
 };
-const LENSES = { clear: { color: 0xe4f0ff, opacity: 0.1 }, sun: { color: 0x16202a, opacity: 0.8 } };
+const LENSES = { clear: { color: 0xeef6ff, opacity: 0.07, streak: 0.35 }, sun: { color: 0x17211c, opacity: 0.88, streak: 0.4 } };
+let streakMat = null;
 
 function buildGlasses(){
   const g = new THREE.Group();
   const frame = FRAMES.black(); frameMats = frame;
-  const W = 0.62, H = 0.46, R = 0.08, T = 0.085, CX = 0.42, D = 0.07;
-  const ext = { depth: D, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2, curveSegments: 18 };
-  lensMat = new THREE.MeshPhysicalMaterial({ ...LENSES.clear, transparent: true, roughness: 0.05, metalness: 0, depthWrite: false });
-  for(const sx of [-1, 1]){
-    const outer = lensShape(sx*CX, W + 2*T, H + 2*T, R + T);
-    outer.holes.push(lensShape(sx*CX, W, H, R));
-    const rim = new THREE.Mesh(new THREE.ExtrudeGeometry(outer, ext), frame); rim.position.z = -D/2; g.add(rim);
-    const lens = new THREE.Mesh(new THREE.ShapeGeometry(lensShape(sx*CX, W, H, R), 18), lensMat); lens.position.z = 0.0; lens.renderOrder = 2; g.add(lens);
-    // hinge block + temple arm
-    const hinge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.13, 0.14), frame); hinge.position.set(sx*0.8, 0.17, -0.06); g.add(hinge);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.08, 1.15), frame); arm.position.set(sx*0.82, 0.17, -0.07 - 0.575); g.add(arm);
+  const ext = { depth: D, bevelEnabled: true, bevelThickness: BEV, bevelSize: 0.016, bevelSegments: 5, curveSegments: 28 };
+
+  // front
+  const outline = frontOutline();
+  outline.holes.push(lensPath(1), lensPath(-1));
+  const frontGeo = new THREE.ExtrudeGeometry(outline, ext); frontGeo.translate(0, 0, -D/2);
+  g.add(new THREE.Mesh(bend(frontGeo), frame));
+
+  // lenses + a soft reflection streak on each
+  lensMat = new THREE.MeshPhysicalMaterial({ color: LENSES.clear.color, opacity: LENSES.clear.opacity, transparent: true, roughness: 0.04, metalness: 0, depthWrite: false, envMapIntensity: 1.3 });
+  streakMat = new THREE.MeshBasicMaterial({ map: streakTexture(), transparent: true, opacity: LENSES.clear.streak, blending: THREE.AdditiveBlending, depthWrite: false });
+  for(const sx of [1, -1]){
+    const shape = new THREE.Shape(lensPath(sx).getPoints(40));
+    const lens = new THREE.Mesh(bend(new THREE.ShapeGeometry(shape, 1)), lensMat); lens.renderOrder = 2; g.add(lens);
+    const glint = new THREE.Mesh(bend(fitUV(new THREE.ShapeGeometry(shape, 1))), streakMat); glint.position.z = 0.003; glint.renderOrder = 3; g.add(glint);
   }
-  // bridge
-  const br = new THREE.Shape(); br.moveTo(-0.12, 0.1); br.quadraticCurveTo(0, 0.15, 0.12, 0.1); br.lineTo(0.12, 0.2); br.quadraticCurveTo(0, 0.24, -0.12, 0.2); br.closePath();
-  const bridge = new THREE.Mesh(new THREE.ExtrudeGeometry(br, ext), frame); bridge.position.z = -D/2; g.add(bridge);
-  // smart-glasses tells: camera on the wearer's left (+x), capture LED on the right
-  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.02, 28), new THREE.MeshStandardMaterial({ color: 0x9aa4ae, metalness: 1, roughness: 0.25 }));
-  ring.rotation.x = Math.PI/2; ring.position.set(0.77, 0.265, D/2 + 0.012); g.add(ring);
-  const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.029, 0.029, 0.024, 28), new THREE.MeshPhysicalMaterial({ color: 0x05070a, roughness: 0.05, clearcoat: 1 }));
-  eye.rotation.x = Math.PI/2; eye.position.set(0.77, 0.265, D/2 + 0.016); g.add(eye);
-  const led = new THREE.Mesh(new THREE.CircleGeometry(0.016, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 }));
-  led.position.set(-0.77, 0.265, D/2 + 0.014); g.add(led);
-  // a faint HUD panel in the wearer's right lens: what the next screen is about
-  const hud = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.11), new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false }));
-  hud.position.set(-CX + 0.04, 0.04, 0.004); hud.renderOrder = 3; g.add(hud);
+
+  // arms: thicker near the hinge (that's where smart glasses keep the battery), tapering to the ear
+  const prof = new THREE.Shape();
+  prof.moveTo(0, 0.06); prof.bezierCurveTo(0.3, 0.06, 0.7, 0.04, 1.0, 0.03); prof.bezierCurveTo(1.08, 0.025, 1.14, 0.0, 1.17, -0.05);
+  prof.lineTo(1.15, -0.065); prof.bezierCurveTo(1.12, -0.02, 1.07, -0.005, 1.0, -0.005); prof.bezierCurveTo(0.7, -0.01, 0.3, -0.035, 0, -0.04); prof.closePath();
+  for(const sx of [1, -1]){
+    const geo = new THREE.ExtrudeGeometry(prof, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 3, curveSegments: 16 });
+    geo.rotateY(Math.PI/2); geo.translate(-0.0225, 0, 0);
+    const arm = new THREE.Mesh(geo, frame);
+    arm.position.set(sx * 0.795, 0.215, wrapZ(0.8) - 0.01); arm.rotation.y = sx * 0.07; g.add(arm);
+  }
+
+  // smart-glasses tells on the brow corners: camera (wearer's left, +x) and capture LED (right)
+  const zf = x => D/2 + BEV + wrapZ(x) + 0.004;
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.012, 32), new THREE.MeshStandardMaterial({ color: 0xb9c2cc, metalness: 1, roughness: 0.22 }));
+  ring.rotation.x = Math.PI/2; ring.position.set(0.735, 0.255, zf(0.735)); g.add(ring);
+  const eye = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.016, 32), new THREE.MeshPhysicalMaterial({ color: 0x020305, roughness: 0.03, clearcoat: 1, envMapIntensity: 2 }));
+  eye.rotation.x = Math.PI/2; eye.position.set(0.735, 0.255, zf(0.735) + 0.004); g.add(eye);
+  const led = new THREE.Mesh(new THREE.CircleGeometry(0.011, 20), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+  led.position.set(-0.735, 0.255, zf(0.735) + 0.002); g.add(led);
+
+  // faint display in the wearer's right lens: what the next screen is about
+  const hudShape = new THREE.Shape(); const hw = 0.11, hh = 0.055, hr = 0.015;
+  hudShape.moveTo(-hw + hr, -hh); hudShape.lineTo(hw - hr, -hh); hudShape.quadraticCurveTo(hw, -hh, hw, -hh + hr); hudShape.lineTo(hw, hh - hr); hudShape.quadraticCurveTo(hw, hh, hw - hr, hh);
+  hudShape.lineTo(-hw + hr, hh); hudShape.quadraticCurveTo(-hw, hh, -hw, hh - hr); hudShape.lineTo(-hw, -hh + hr); hudShape.quadraticCurveTo(-hw, -hh, -hw + hr, -hh);
+  const hud = new THREE.Mesh(new THREE.ShapeGeometry(hudShape), new THREE.MeshBasicMaterial({ color: 0x8fd0ff, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false }));
+  hud.position.set(-0.44, 0.03, wrapZ(0.44) + 0.006); hud.renderOrder = 4; g.add(hud);
+
+  g.rotation.x = 0.06;   // a touch of pantoscopic tilt
   return g;
 }
 
@@ -737,7 +795,7 @@ function initThree(){
   // invisible head: hides the arm that goes behind the head when you turn
   const head = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), new THREE.MeshBasicMaterial({ colorWrite: false }));
   head.scale.set(0.74, 1.05, 1.0); head.position.set(0, -0.2, -0.98); head.renderOrder = -1; rig.add(head);
-  const glasses = buildGlasses(); glasses.scale.setScalar(1.05); rig.add(glasses);
+  const glasses = buildGlasses(); rig.add(glasses);
 }
 
 /* ---- pose from landmarks ---- */
@@ -752,7 +810,7 @@ function solve(lm){
   Z.crossVectors(X, Y).normalize();
   goal.quat.setFromRotationMatrix(basis.makeBasis(X, Y, Z));
   M.addVectors(L, R).multiplyScalar(0.5);
-  goal.pos.copy(M).addScaledVector(Z, 0.36 * d).addScaledVector(Y, -0.05 * d);
+  goal.pos.copy(M).addScaledVector(Z, 0.36 * d).addScaledVector(Y, -0.08 * d);
   goal.scale = d;
 }
 let fresh = true;
@@ -814,7 +872,7 @@ $('#btnExperience').onclick = () => {
   // zoom into the wearer's right lens (the one with the HUD), then hand over to the rear camera
   const z = $('#tzoom');
   if(rig?.visible){
-    const p = rig.localToWorld(new THREE.Vector3(-0.46, 0, 0));
+    const p = rig.localToWorld(new THREE.Vector3(-0.48, 0, 0));
     z.style.transformOrigin = `${innerWidth/2 - p.x}px ${innerHeight/2 - p.y}px`;   // stage is mirrored in x
   }else z.style.transformOrigin = '50% 45%';
   $('#tryon').classList.add('go');
@@ -833,7 +891,7 @@ document.querySelectorAll('[data-frame]').forEach(b => b.onclick = () => {
 document.querySelectorAll('[data-lens]').forEach(b => b.onclick = () => {
   document.querySelectorAll('[data-lens]').forEach(x => x.setAttribute('aria-pressed', x === b));
   if(!lensMat) return;
-  const l = LENSES[b.dataset.lens]; lensMat.color.set(l.color); lensMat.opacity = l.opacity;
+  const l = LENSES[b.dataset.lens]; lensMat.color.set(l.color); lensMat.opacity = l.opacity; if(streakMat) streakMat.opacity = l.streak;
 });
 
 document.addEventListener('visibilitychange', async () => {
