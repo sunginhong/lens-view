@@ -139,7 +139,7 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
 
     <div class="hud" id="hud" aria-live="polite">
       <div class="fov"><span class="fov-label">실제 표시 영역 · 오른쪽 눈 ≈20°</span></div>
-      <div class="status"><span id="clock">--:--</span><span id="langTag">EN → KO</span></div>
+      <div class="status"><span id="clock">--:--</span><span id="autoTag"></span><span id="langTag">EN → KO</span></div>
       <div id="cards"></div>
     </div>
 
@@ -163,7 +163,7 @@ button:focus-visible,label:focus-visible{outline:2px solid var(--accent);outline
         <button class="chip" id="tRead" aria-pressed="false">읽어주기</button>
         <button class="chip" id="tDbg" aria-pressed="false">진단</button>
       </div>
-      <div class="note" id="note">네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
+      <div class="note" id="note"><span style="opacity:.5">v4 · </span>네모 칸에 글자를 비추고 잠깐 멈추면 자동으로 번역돼요. 화면을 누르면 바로 한 번 읽어요.</div>
     </div>
   </section>
 
@@ -391,7 +391,7 @@ async function translate(auto=false){
     const { data } = await w.recognize(crop);
     raw = (data.text || '').trim();
     const keep = t => t.replace(/[^\p{L}\p{N}]/gu,'').length >= 2;
-    let lines = (data.lines || []).filter(l => l.confidence > (auto ? 45 : 25)).map(l => l.text.trim()).filter(keep);
+    let lines = (data.lines || []).filter(l => l.confidence > (auto ? 35 : 25)).map(l => l.text.trim()).filter(keep);
     if(!lines.length && !auto) lines = raw.split('\n').map(t => t.trim()).filter(keep);
     if(LANGS[lang].cjk) lines = lines.map(t => t.replace(/\s+/g,''));
     lines = lines.slice(0, 8);
@@ -448,15 +448,22 @@ function setAuto(on){
   $('#reticle').classList.toggle('auto', on);
   prevSig = doneSig = null; stillTicks = 0;
 }
-setInterval(() => {
-  if(!autoOn || busy || document.hidden || !still.hidden || !stream) return;
-  const sig = signature(); if(!sig) return;
-  const moving = sigDiff(sig, prevSig) > 6; prevSig = sig;
-  stillTicks = moving ? 0 : stillTicks + 1;
-  // held still ~0.7s
-  // and either the view changed since the last read, or it's been a while (small changes like a new line of text)
-  if(stillTicks >= 2 && (sigDiff(sig, doneSig) > 8 || Date.now() - doneAt > 3000)){ doneSig = sig; doneAt = Date.now(); translate(true); }
-}, 350);
+/* Hand-held phones never hold perfectly still, so stillness only makes a read come sooner;
+   a read also runs on its own every ~1.5s while auto is on. */
+let readEnd = 0;
+function autoTick(){
+  const tag = $('#autoTag');
+  if(!autoOn){ tag.textContent = ''; return; }
+  if(busy){ tag.textContent = '● 읽는 중'; return; }
+  tag.textContent = '○ 자동';
+  if(document.hidden || !still.hidden || !(cam.videoWidth > 0)) return;
+  let sig = null; try{ sig = signature(); }catch(e){}
+  const diff = sigDiff(sig, prevSig); prevSig = sig;
+  stillTicks = diff < 14 ? stillTicks + 1 : 0;
+  const idle = Date.now() - readEnd;
+  if((stillTicks >= 2 && idle > 600) || idle > 1500){ doneSig = sig; translate(true).finally(() => { readEnd = Date.now(); }); }
+}
+setInterval(autoTick, 300);
 $('#btnTrans').onclick = () => { setAuto(!autoOn); if(autoOn) lastKey = ''; };
 /* tap the view to read once right now (works with auto on or off) */
 $('#pov').addEventListener('click', e => {
